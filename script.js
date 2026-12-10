@@ -265,19 +265,25 @@
 
     // fades
     $$('[data-anim="fade"]').forEach(el => gsap.from(el, { y: 40, opacity: 0, duration: 1.3, scrollTrigger: { trigger: el, start: "top 88%", once: true } }));
-    // staggered groups
-    $$('[data-anim="stagger"]').forEach(g => gsap.from(g.children, { y: 50, opacity: 0, duration: 1.3, stagger: .08, scrollTrigger: { trigger: g, start: "top 86%", once: true } }));
+    // Staggered groups reveal in place. Vertical translation made cards
+    // appear at different heights while the reveal animation was running.
+    $('[data-anim="stagger"]').forEach(g => gsap.from(g.children, {
+      opacity: 0,
+      duration: .85,
+      stagger: .07,
+      scrollTrigger: { trigger: g, start: "top 86%", once: true }
+    }));
     // cards reveal with clip
     $$('[data-anim="card"]').forEach(el => gsap.fromTo(el,
       { y: 80, opacity: 0, clipPath: "inset(12% 0% 0% 0% round 28px)" },
       { y: 0, opacity: 1, clipPath: "inset(0% 0% 0% 0% round 28px)", duration: 1.5, clearProps: "clipPath",
         scrollTrigger: { trigger: el, start: "top 88%", once: true } }));
-    // project rows
-    $$('[data-anim="row"]').forEach(el => {
+    // Project rows reveal in place so their content never shifts layout.
+    $('[data-anim="row"]').forEach(el => {
       const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 85%", once: true } });
-      tl.from(el.querySelector(".proj-index"), { yPercent: 100, opacity: 0, duration: 1.2 })
-        .from(el.querySelectorAll(".proj-main > *"), { y: 40, opacity: 0, duration: 1.2, stagger: .07 }, "<+.05")
-        .from(el.querySelectorAll(".proj-links > *"), { x: 30, opacity: 0, duration: 1, stagger: .08 }, "<+.2");
+      tl.from(el.querySelector(".proj-index"), { opacity: 0, duration: .7 })
+        .from(el.querySelectorAll(".proj-main > *"), { opacity: 0, duration: .8, stagger: .07 }, "<+.05")
+        .from(el.querySelectorAll(".proj-links > *"), { opacity: 0, duration: .7, stagger: .08 }, "<+.1");
     });
 
     // counters outside hero
@@ -419,7 +425,7 @@
     // Moving a link/button while the magnifier is tracking it shifts its hitbox
     // beneath the pointer and can cause repeated enter/leave events (jitter).
     // Keep this effect only for non-interactive decorative elements.
-    $(".magnetic").forEach(el => {
+    $$(".magnetic").forEach(el => {
       if (el.matches("a, button") || el.closest("a, button")) return;
       const xTo = gsap.quickTo(el, "x", { duration: .6, ease: "power3.out" });
       const yTo = gsap.quickTo(el, "y", { duration: .6, ease: "power3.out" });
