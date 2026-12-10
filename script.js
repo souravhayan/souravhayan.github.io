@@ -415,17 +415,21 @@
       wx(-t * 46); px(t * 18);
     }, { passive: true });
 
-    // Magnetic buttons
-    $$(".magnetic").forEach(el => {
+    // Magnetic movement is intentionally disabled on interactive controls.
+    // Moving a link/button while the magnifier is tracking it shifts its hitbox
+    // beneath the pointer and can cause repeated enter/leave events (jitter).
+    // Keep this effect only for non-interactive decorative elements.
+    $(".magnetic").forEach(el => {
+      if (el.matches("a, button") || el.closest("a, button")) return;
       const xTo = gsap.quickTo(el, "x", { duration: .6, ease: "power3.out" });
       const yTo = gsap.quickTo(el, "y", { duration: .6, ease: "power3.out" });
       el.addEventListener("mousemove", e => {
         const r = el.getBoundingClientRect();
-        xTo((e.clientX - r.left - r.width / 2) * .3);
-        yTo((e.clientY - r.top - r.height / 2) * .4);
+        xTo((e.clientX - r.left - r.width / 2) * .08);
+        yTo((e.clientY - r.top - r.height / 2) * .08);
       });
       el.addEventListener("mouseleave", () => {
-        gsap.to(el, { x: 0, y: 0, duration: 1, ease: "elastic.out(1,.4)" });
+        gsap.to(el, { x: 0, y: 0, duration: .45, ease: "power3.out" });
       });
     });
 
