@@ -65,13 +65,12 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold-2
 
 /* ---------- Cursor ---------- */
 .cursor,.cursor-dot{position:fixed;top:0;left:0;pointer-events:none;z-index:500;border-radius:50%;will-change:transform}
-.cursor{width:40px;height:40px;margin:-20px 0 0 -20px;border:1px solid rgba(243,217,164,.55);display:grid;place-items:center;transition:width .45s var(--ease),height .45s var(--ease),margin .45s var(--ease),background .35s,border-color .35s}
-.cursor span{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#120d05;opacity:0;transform:scale(.6);transition:opacity .3s,transform .4s var(--ease)}
-.cursor.hover{width:64px;height:64px;margin:-32px 0 0 -32px;background:rgba(217,178,111,.12);border-color:transparent}
-.cursor.label{width:88px;height:88px;margin:-44px 0 0 -44px;background:var(--gold-2);border-color:transparent}
-.cursor.label span{opacity:1;transform:none}
-.cursor-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--gold-2)}
-.cursor.label+.cursor-dot{opacity:0}
+.cursor{width:28px;height:28px;margin:-14px 0 0 -14px;border:1px solid rgba(243,217,164,.7);overflow:hidden;background:rgba(5,5,5,.04);transition:width .18s ease,height .18s ease,margin .18s ease,border-color .18s ease,box-shadow .18s ease}
+.cursor-lens-content{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.cursor.magnify{width:104px;height:104px;margin:-52px 0 0 -52px;border:2px solid rgba(255,239,205,.96);background:rgba(255,255,255,.035);box-shadow:0 0 0 3px rgba(217,178,111,.24),0 10px 30px rgba(0,0,0,.34)}
+.cursor.magnify::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent 42%,rgba(243,217,164,.08));box-shadow:inset 0 0 12px rgba(255,255,255,.18)}
+.cursor-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--gold-2);transition:opacity .15s}
+.cursor.magnify+.cursor-dot{opacity:0}
 @media (hover:none),(pointer:coarse){.cursor,.cursor-dot{display:none}}
 
 /* ---------- Nav ---------- */
@@ -187,7 +186,7 @@ main{position:relative;z-index:3}
 .meta-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3);margin-top:var(--s6);padding:var(--s3) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .meta-row dt{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .meta-row dd{font-weight:600;font-size:.95rem}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:var(--s6)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:var(--s6)}
 .stat{padding:0 var(--s3);border-left:1px solid var(--line)}
 .stat:first-child{padding-left:0;border-left:0}
 .stat b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(3rem,5.6vw,5.2rem);line-height:1;background:linear-gradient(180deg,#fff 10%,#857f75);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
@@ -283,9 +282,6 @@ main{position:relative;z-index:3}
 .edu{display:flex;justify-content:space-between;align-items:center;gap:var(--s4);padding:var(--s5);border:1px solid var(--line-2);border-radius:var(--radius-lg);background:radial-gradient(700px circle at 100% 50%,rgba(217,178,111,.09),transparent 60%),var(--surface)}
 .edu h3{font-size:clamp(1.5rem,2.6vw,2.25rem);font-weight:600;line-height:1.2;letter-spacing:-.02em}
 .edu p{color:var(--muted);margin-top:8px}
-.edu-gpa{text-align:right;flex:none}
-.edu-gpa b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(3.5rem,6vw,5.5rem);line-height:1;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.edu-gpa span{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .cred-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-top:var(--s3)}
 .cred{position:relative;display:flex;flex-direction:column;padding:var(--s4);padding-right:76px;min-height:168px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);transition:border-color .45s,transform .7s var(--ease)}
 .cred:hover{border-color:rgba(217,178,111,.35);transform:translateY(-4px)}
@@ -393,7 +389,6 @@ main{position:relative;z-index:3}
   .pub-main,.ongoing,.edu{padding:var(--s3)}
   .ongoing-nums div{padding:0 12px}
   .edu{flex-direction:column;align-items:flex-start}
-  .edu-gpa{text-align:left}
   .tl-card{padding:var(--s3)}
   .cred{min-height:0}
   .btn{height:48px;padding:0 22px}
