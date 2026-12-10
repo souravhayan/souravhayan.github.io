@@ -159,21 +159,93 @@
 
   /* ---------- Preloader ---------- */
   const loader = $("#loader"), num = $("#loadNum"), bar = $("#loadBar");
-  const imgReady = new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = "assets/sourav.webp"; });
-  const fontsReady = Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 2500))]);
+  // A startup guard prevents a failed optional animation from keeping
+  // the portfolio hidden behind the preloader.
+  const emergencyReveal = reason => {
+    if (!document.body.classList.contains("loading")) return;
+    console.error("[Portfolio] Emergency reveal:", reason || "startup did not complete");
+    if (loader) loader.style.display = "none";
+    document.body.classList.remove("loading");
+    if (lenis) lenis.start();
+    try {
+      gsap.set("#heroPhoto, #nav, [data-hero]", { clearProps: "all" });
+      gsap.set(".hero-word .char", { clearProps: "transform" });
+      words.forEach((word, index) => { word.style.opacity = index === 0 ? "1" : "0"; });
+      counters.forEach(el => {
+        const value = parseFloat(el.dataset.count);
+        if (Number.isFinite(value)) el.textContent = fmt(value, el);
+      });
+    } catch (error) {
+      console.error("[Portfolio] Could not restore animated elements:", error);
+    }
+  };
+
+  // A normal intro clears the loading class in about two seconds.
+  const startupWatchdog = setTimeout(() => emergencyReveal("startup timeout"), 7000);
+  const imgReady = new Promise(resolve => {
+    const image = new Image();
+    let settled = false;
+    let imageTimeout;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(imageTimeout);
+      resolve();
+    };
+    imageTimeout = setTimeout(finish, 4500);
+    image.onload = image.onerror = finish;
+    image.src = "assets/sourav.webp";
+  });
+  const fontsReady = Promise.race([
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+    new Promise(resolve => setTimeout(resolve, 2500))
+  ]);
   const prog = { v: 0 };
   gsap.from(".loader-name, .loader-foot", { y: 30, opacity: 0, duration: 1, stagger: .1 });
   const loadTween = gsap.to(prog, {
     v: 86, duration: 1.4, ease: "power2.inOut",
-    onUpdate: () => { num.textContent = Math.round(prog.v); bar.style.width = prog.v + "%"; }
+    onUpdate: () => {
+      if (num) num.textContent = Math.round(prog.v);
+      if (bar) bar.style.width = prog.v + "%";
+    }
+  });
+  const loadTweenReady = new Promise(resolve => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    loadTween.eventCallback("onComplete", finish);
+    setTimeout(finish, 2500);
   });
 
-  Promise.all([imgReady, fontsReady, new Promise(r => loadTween.eventCallback("onComplete", r))]).then(() => {
+  Promise.all([imgReady, fontsReady, loadTweenReady]).then(() => {
     gsap.to(prog, {
       v: 100, duration: .5, ease: "power2.out",
-      onUpdate: () => { num.textContent = Math.round(prog.v); bar.style.width = prog.v + "%"; },
-      onComplete: () => { setupScroll(); intro(); }
+      onUpdate: () => {
+        if (num) num.textContent = Math.round(prog.v);
+        if (bar) bar.style.width = prog.v + "%";
+      },
+      onComplete: () => {
+        // Scroll effects are progressive enhancement; a failure must not
+        // prevent intro() from revealing the actual page content.
+        try {
+          setupScroll();
+        } catch (error) {
+          console.error("[Portfolio] Scroll setup failed; continuing without it:", error);
+        }
+        try {
+          intro();
+        } catch (error) {
+          console.error("[Portfolio] Intro animation failed:", error);
+          emergencyReveal("intro animation failed");
+        }
+      }
     });
+  }).catch(error => {
+    console.error("[Portfolio] Startup sequence failed:", error);
+    emergencyReveal("startup sequence failed");
   });
 
   function intro() {
@@ -267,7 +339,7 @@
     $$('[data-anim="fade"]').forEach(el => gsap.from(el, { y: 40, opacity: 0, duration: 1.3, scrollTrigger: { trigger: el, start: "top 88%", once: true } }));
     // Staggered groups reveal in place. Vertical translation made cards
     // appear at different heights while the reveal animation was running.
-    $('[data-anim="stagger"]').forEach(g => gsap.from(g.children, {
+    $$('[data-anim="stagger"]').forEach(g => gsap.from(g.children, {
       opacity: 0,
       duration: .85,
       stagger: .07,
@@ -279,7 +351,7 @@
       { y: 0, opacity: 1, clipPath: "inset(0% 0% 0% 0% round 28px)", duration: 1.5, clearProps: "clipPath",
         scrollTrigger: { trigger: el, start: "top 88%", once: true } }));
     // Project rows reveal in place so their content never shifts layout.
-    $('[data-anim="row"]').forEach(el => {
+    $$('[data-anim="row"]').forEach(el => {
       const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 85%", once: true } });
       tl.from(el.querySelector(".proj-index"), { opacity: 0, duration: .7 })
         .from(el.querySelectorAll(".proj-main > *"), { opacity: 0, duration: .8, stagger: .07 }, "<+.05")
