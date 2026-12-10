@@ -53,21 +53,32 @@
     });
   };
 
-  // The regular intro clears .loading in about six seconds. This catches
-  // failures that happen before the later animation-specific handlers exist.
+  // Inspect the real page state, not only body.loading: intro() removes
+  // that class before all reveal tweens have necessarily completed.
+  const portfolioNeedsReveal = () => {
+    if (document.body.classList.contains("loading")) return true;
+    const criticalElements = ["#nav", ".hero-left", ".hero-right", ".hero-photo"];
+    return criticalElements.some(selector => {
+      const element = document.querySelector(selector);
+      if (!element) return false;
+      const style = getComputedStyle(element);
+      return style.display === "none" || style.visibility === "hidden" || Number(style.opacity) < .15;
+    });
+  };
+
+  // Catch a stalled or partially completed intro, even after the loader
+  // has auto-hidden and the loading class has already been removed.
   const earlyStartupFailsafe = setTimeout(() => {
-    if (document.body.classList.contains("loading")) {
-      forcePortfolioReveal("startup did not finish within nine seconds");
-    }
+    if (portfolioNeedsReveal()) forcePortfolioReveal("initial content remained hidden");
   }, 9000);
 
   window.addEventListener("error", event => {
-    if (document.body.classList.contains("loading")) {
+    if (portfolioNeedsReveal()) {
       forcePortfolioReveal(event.message || "uncaught startup error");
     }
   });
   window.addEventListener("unhandledrejection", event => {
-    if (document.body.classList.contains("loading")) {
+    if (portfolioNeedsReveal()) {
       forcePortfolioReveal(event.reason || "unhandled startup rejection");
     }
   });
