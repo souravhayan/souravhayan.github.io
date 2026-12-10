@@ -311,21 +311,103 @@
 
   /* ---------- Pointer effects (desktop) ---------- */
   if (fine) {
-    const cursor = $("#cursor"), dot = $("#cursorDot"), label = $("#cursorLabel");
-    const cx = gsap.quickTo(cursor, "x", { duration: .55, ease: "power3.out" });
-    const cy = gsap.quickTo(cursor, "y", { duration: .55, ease: "power3.out" });
-    const dx = gsap.quickTo(dot, "x", { duration: .12, ease: "power3.out" });
-    const dy = gsap.quickTo(dot, "y", { duration: .12, ease: "power3.out" });
-    addEventListener("pointermove", e => { cx(e.clientX); cy(e.clientY); dx(e.clientX); dy(e.clientY); }, { passive: true });
-    $$("a, button, .tilt").forEach(el => {
-      el.addEventListener("mouseenter", () => {
-        const l = el.dataset.cursor;
-        if (l) { label.textContent = l; cursor.classList.add("label"); } else cursor.classList.add("hover");
+    const cursor = $("#cursor"), dot = $("#cursorDot"), lensContent = $("#cursorLensContent");
+    const lensSize = 104;
+    const zoom = 1.6;
+    let activeMagTarget = null;
+    let magnifiedClone = null;
+    let pointerX = innerWidth / 2;
+    let pointerY = innerHeight / 2;
+
+    // Keep the lens exactly under the pointer rather than lagging behind it.
+    const setCursorX = gsap.quickSetter(cursor, "x", "px");
+    const setCursorY = gsap.quickSetter(cursor, "y", "px");
+    const setDotX = gsap.quickSetter(dot, "x", "px");
+    const setDotY = gsap.quickSetter(dot, "y", "px");
+
+    const copyComputedStyles = (source, target) => {
+      const styles = getComputedStyle(source);
+      for (let i = 0; i < styles.length; i++) {
+        const property = styles[i];
+        // The original element may be magnetically translated. Its visible
+        // position is already accounted for by getBoundingClientRect().
+        if (property === "transform" || property === "transition" || property === "animation") continue;
+        target.style.setProperty(property, styles.getPropertyValue(property));
+      }
+      for (let i = 0; i < source.children.length; i++) {
+        if (target.children[i]) copyComputedStyles(source.children[i], target.children[i]);
+      }
+    };
+
+    const removeCloneIds = node => {
+      node.removeAttribute("id");
+      Array.from(node.children).forEach(removeCloneIds);
+    };
+
+    const updateMagnifier = () => {
+      if (!activeMagTarget || !magnifiedClone || !lensContent) return;
+      const rect = activeMagTarget.getBoundingClientRect();
+      const localX = pointerX - rect.left;
+      const localY = pointerY - rect.top;
+      magnifiedClone.style.left = (lensSize / 2 - localX * zoom) + "px";
+      magnifiedClone.style.top = (lensSize / 2 - localY * zoom) + "px";
+      magnifiedClone.style.width = rect.width + "px";
+      magnifiedClone.style.height = rect.height + "px";
+    };
+
+    const clearMagnifier = () => {
+      activeMagTarget = null;
+      magnifiedClone = null;
+      cursor.classList.remove("magnify");
+      if (lensContent) lensContent.replaceChildren();
+    };
+
+    const activateMagnifier = element => {
+      if (!lensContent) return;
+      activeMagTarget = element;
+      const rect = element.getBoundingClientRect();
+      const clone = element.cloneNode(true);
+      removeCloneIds(clone);
+      copyComputedStyles(element, clone);
+
+      // Place a style-matched copy inside the circular lens and zoom it
+      // around the exact point currently beneath the pointer.
+      Object.assign(clone.style, {
+        position: "absolute",
+        left: "0px",
+        top: "0px",
+        width: rect.width + "px",
+        height: rect.height + "px",
+        margin: "0",
+        boxSizing: "border-box",
+        transform: "scale(" + zoom + ")",
+        transformOrigin: "top left",
+        pointerEvents: "none"
       });
-      el.addEventListener("mouseleave", () => cursor.classList.remove("hover", "label"));
+
+      lensContent.replaceChildren(clone);
+      magnifiedClone = clone;
+      cursor.classList.add("magnify");
+      updateMagnifier();
+    };
+
+    addEventListener("pointermove", e => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      setCursorX(pointerX);
+      setCursorY(pointerY);
+      setDotX(pointerX);
+      setDotY(pointerY);
+      updateMagnifier();
+    }, { passive: true });
+
+    // Magnify only the portion of the interactive element beneath the pointer.
+    $$("a, button").forEach(el => {
+      el.addEventListener("mouseenter", () => activateMagnifier(el));
+      el.addEventListener("mouseleave", clearMagnifier);
     });
 
-    // hero mouse parallax
+    // Hero mouse parallax
     const wx = gsap.quickTo(heroWord, "x", { duration: 1.4, ease: "power3.out" });
     const px = gsap.quickTo(photoImg, "x", { duration: 1.6, ease: "power3.out" });
     addEventListener("pointermove", e => {
@@ -333,18 +415,21 @@
       wx(-t * 46); px(t * 18);
     }, { passive: true });
 
-    // magnetic
+    // Magnetic buttons
     $$(".magnetic").forEach(el => {
       const xTo = gsap.quickTo(el, "x", { duration: .6, ease: "power3.out" });
       const yTo = gsap.quickTo(el, "y", { duration: .6, ease: "power3.out" });
       el.addEventListener("mousemove", e => {
         const r = el.getBoundingClientRect();
-        xTo((e.clientX - r.left - r.width / 2) * .3); yTo((e.clientY - r.top - r.height / 2) * .4);
+        xTo((e.clientX - r.left - r.width / 2) * .3);
+        yTo((e.clientY - r.top - r.height / 2) * .4);
       });
-      el.addEventListener("mouseleave", () => { gsap.to(el, { x: 0, y: 0, duration: 1, ease: "elastic.out(1,.4)" }); });
+      el.addEventListener("mouseleave", () => {
+        gsap.to(el, { x: 0, y: 0, duration: 1, ease: "elastic.out(1,.4)" });
+      });
     });
 
-    // tilt cards
+    // Tilt cards
     $$(".tilt").forEach(el => {
       gsap.set(el, { transformPerspective: 1000 });
       const rx = gsap.quickTo(el, "rotationX", { duration: .7, ease: "power3.out" });
@@ -352,8 +437,10 @@
       el.addEventListener("mousemove", e => {
         const r = el.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        el.style.setProperty("--mx", x * 100 + "%"); el.style.setProperty("--my", y * 100 + "%");
-        rx((.5 - y) * 6); ry((x - .5) * 8);
+        el.style.setProperty("--mx", x * 100 + "%");
+        el.style.setProperty("--my", y * 100 + "%");
+        rx((.5 - y) * 6);
+        ry((x - .5) * 8);
       });
       el.addEventListener("mouseleave", () => { rx(0); ry(0); });
     });
