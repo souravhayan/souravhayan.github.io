@@ -450,144 +450,94 @@
     ScrollTrigger.refresh();
   }
 
-  /* ---------- Pointer effects (desktop) ---------- */
+  /* ---------- Premium pointer interaction ---------- */
   if (fine) {
-    const cursor = $("#cursor"), dot = $("#cursorDot"), lensContent = $("#cursorLensContent");
-    const lensSize = 104;
-    const zoom = 1.6;
-    let activeMagTarget = null;
-    let magnifiedClone = null;
-    let pointerX = innerWidth / 2;
-    let pointerY = innerHeight / 2;
+    const cursor = $("#cursor");
+    const dot = $("#cursorDot");
 
-    // Keep the lens exactly under the pointer rather than lagging behind it.
-    const setCursorX = gsap.quickSetter(cursor, "x", "px");
-    const setCursorY = gsap.quickSetter(cursor, "y", "px");
-    const setDotX = gsap.quickSetter(dot, "x", "px");
-    const setDotY = gsap.quickSetter(dot, "y", "px");
+    if (cursor && dot) {
+      document.body.classList.add("custom-cursor-active");
 
-    const copyComputedStyles = (source, target) => {
-      const styles = getComputedStyle(source);
-      for (let i = 0; i < styles.length; i++) {
-        const property = styles[i];
-        // The original element may be magnetically translated. Its visible
-        // position is already accounted for by getBoundingClientRect().
-        if (property === "transform" || property === "transition" || property === "animation") continue;
-        target.style.setProperty(property, styles.getPropertyValue(property));
-      }
-      for (let i = 0; i < source.children.length; i++) {
-        if (target.children[i]) copyComputedStyles(source.children[i], target.children[i]);
-      }
-    };
+      // The small dot is locked to the pointer; the thin ring follows with
+      // only a short, deliberate easing so it feels polished, not delayed.
+      const ringX = gsap.quickTo(cursor, "x", { duration: .14, ease: "power2.out" });
+      const ringY = gsap.quickTo(cursor, "y", { duration: .14, ease: "power2.out" });
+      const dotX = gsap.quickSetter(dot, "x", "px");
+      const dotY = gsap.quickSetter(dot, "y", "px");
 
-    const removeCloneIds = node => {
-      node.removeAttribute("id");
-      Array.from(node.children).forEach(removeCloneIds);
-    };
+      addEventListener("pointermove", event => {
+        if (event.pointerType && event.pointerType !== "mouse") return;
+        const x = event.clientX;
+        const y = event.clientY;
+        dotX(x);
+        dotY(y);
+        ringX(x);
+        ringY(y);
+        cursor.classList.add("is-visible");
+        dot.classList.add("is-visible");
+      }, { passive: true });
 
-    const updateMagnifier = () => {
-      if (!activeMagTarget || !magnifiedClone || !lensContent) return;
-      const rect = activeMagTarget.getBoundingClientRect();
-      const localX = pointerX - rect.left;
-      const localY = pointerY - rect.top;
-      magnifiedClone.style.left = (lensSize / 2 - localX * zoom) + "px";
-      magnifiedClone.style.top = (lensSize / 2 - localY * zoom) + "px";
-      magnifiedClone.style.width = rect.width + "px";
-      magnifiedClone.style.height = rect.height + "px";
-    };
-
-    const clearMagnifier = () => {
-      activeMagTarget = null;
-      magnifiedClone = null;
-      cursor.classList.remove("magnify");
-      if (lensContent) lensContent.replaceChildren();
-    };
-
-    const activateMagnifier = element => {
-      if (!lensContent) return;
-      activeMagTarget = element;
-      const rect = element.getBoundingClientRect();
-      const clone = element.cloneNode(true);
-      removeCloneIds(clone);
-      copyComputedStyles(element, clone);
-
-      // Place a style-matched copy inside the circular lens and zoom it
-      // around the exact point currently beneath the pointer.
-      Object.assign(clone.style, {
-        position: "absolute",
-        left: "0px",
-        top: "0px",
-        width: rect.width + "px",
-        height: rect.height + "px",
-        margin: "0",
-        boxSizing: "border-box",
-        transform: "scale(" + zoom + ")",
-        transformOrigin: "top left",
-        pointerEvents: "none"
+      // A restrained expansion replaces the old magnifying lens.
+      $$("a, button, [role='button']").forEach(element => {
+        element.addEventListener("pointerenter", () => cursor.classList.add("is-hovering"));
+        element.addEventListener("pointerleave", () => cursor.classList.remove("is-hovering"));
       });
 
-      lensContent.replaceChildren(clone);
-      magnifiedClone = clone;
-      cursor.classList.add("magnify");
-      updateMagnifier();
-    };
+      addEventListener("pointerdown", () => cursor.classList.add("is-pressed"));
+      addEventListener("pointerup", () => cursor.classList.remove("is-pressed"));
+      addEventListener("blur", () => {
+        cursor.classList.remove("is-visible", "is-hovering", "is-pressed");
+        dot.classList.remove("is-visible");
+      });
+      document.addEventListener("mouseleave", () => {
+        cursor.classList.remove("is-visible", "is-hovering", "is-pressed");
+        dot.classList.remove("is-visible");
+      });
+      document.addEventListener("mouseenter", () => {
+        cursor.classList.remove("is-visible");
+        dot.classList.remove("is-visible");
+      });
+    }
 
-    addEventListener("pointermove", e => {
-      pointerX = e.clientX;
-      pointerY = e.clientY;
-      setCursorX(pointerX);
-      setCursorY(pointerY);
-      setDotX(pointerX);
-      setDotY(pointerY);
-      updateMagnifier();
-    }, { passive: true });
-
-    // Magnify only the portion of the interactive element beneath the pointer.
-    $$("a, button").forEach(el => {
-      el.addEventListener("mouseenter", () => activateMagnifier(el));
-      el.addEventListener("mouseleave", clearMagnifier);
-    });
-
-    // Hero mouse parallax
+    // Hero parallax remains independent from the cursor effect.
     const wx = gsap.quickTo(heroWord, "x", { duration: 1.4, ease: "power3.out" });
     const px = gsap.quickTo(photoImg, "x", { duration: 1.6, ease: "power3.out" });
-    addEventListener("pointermove", e => {
-      const t = e.clientX / innerWidth - .5;
-      wx(-t * 46); px(t * 18);
+    addEventListener("pointermove", event => {
+      if (event.pointerType && event.pointerType !== "mouse") return;
+      const t = event.clientX / innerWidth - .5;
+      wx(-t * 46);
+      px(t * 18);
     }, { passive: true });
 
-    // Magnetic movement is intentionally disabled on interactive controls.
-    // Moving a link/button while the magnifier is tracking it shifts its hitbox
-    // beneath the pointer and can cause repeated enter/leave events (jitter).
-    // Keep this effect only for non-interactive decorative elements.
-    $$(".magnetic").forEach(el => {
-      if (el.matches("a, button") || el.closest("a, button")) return;
-      const xTo = gsap.quickTo(el, "x", { duration: .6, ease: "power3.out" });
-      const yTo = gsap.quickTo(el, "y", { duration: .6, ease: "power3.out" });
-      el.addEventListener("mousemove", e => {
-        const r = el.getBoundingClientRect();
-        xTo((e.clientX - r.left - r.width / 2) * .08);
-        yTo((e.clientY - r.top - r.height / 2) * .08);
+    // Interactive controls stay physically still to preserve accurate hit areas.
+    $$(".magnetic").forEach(element => {
+      if (element.matches("a, button") || element.closest("a, button")) return;
+      const xTo = gsap.quickTo(element, "x", { duration: .6, ease: "power3.out" });
+      const yTo = gsap.quickTo(element, "y", { duration: .6, ease: "power3.out" });
+      element.addEventListener("mousemove", event => {
+        const rect = element.getBoundingClientRect();
+        xTo((event.clientX - rect.left - rect.width / 2) * .08);
+        yTo((event.clientY - rect.top - rect.height / 2) * .08);
       });
-      el.addEventListener("mouseleave", () => {
-        gsap.to(el, { x: 0, y: 0, duration: .45, ease: "power3.out" });
+      element.addEventListener("mouseleave", () => {
+        gsap.to(element, { x: 0, y: 0, duration: .45, ease: "power3.out" });
       });
     });
 
-    // Tilt cards
-    $$(".tilt").forEach(el => {
-      gsap.set(el, { transformPerspective: 1000 });
-      const rx = gsap.quickTo(el, "rotationX", { duration: .7, ease: "power3.out" });
-      const ry = gsap.quickTo(el, "rotationY", { duration: .7, ease: "power3.out" });
-      el.addEventListener("mousemove", e => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        el.style.setProperty("--mx", x * 100 + "%");
-        el.style.setProperty("--my", y * 100 + "%");
+    // Tilt cards retain their subtle light-follow effect.
+    $$(".tilt").forEach(element => {
+      gsap.set(element, { transformPerspective: 1000 });
+      const rx = gsap.quickTo(element, "rotationX", { duration: .7, ease: "power3.out" });
+      const ry = gsap.quickTo(element, "rotationY", { duration: .7, ease: "power3.out" });
+      element.addEventListener("mousemove", event => {
+        const rect = element.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        element.style.setProperty("--mx", x * 100 + "%");
+        element.style.setProperty("--my", y * 100 + "%");
         rx((.5 - y) * 6);
         ry((x - .5) * 8);
       });
-      el.addEventListener("mouseleave", () => { rx(0); ry(0); });
+      element.addEventListener("mouseleave", () => { rx(0); ry(0); });
     });
-  }
-})();
+  }})();
