@@ -301,6 +301,9 @@ main{position:relative;z-index:3}
 .contact-kicker{color:var(--muted);letter-spacing:.22em;text-transform:uppercase;font-size:.78rem;margin:var(--s5) 0 var(--s3)}
 .contact-big{font-family:var(--display);font-weight:400;font-size:clamp(3.25rem,11vw,10.5rem);line-height:.92;text-transform:uppercase}
 .contact-big em{display:inline-block;text-transform:none;font-size:1.06em;background:var(--gold-grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldflow 5s linear infinite;padding-right:.08em}
+.contact-big{line-height:1.08;padding-bottom:.12em}
+.contact-big .line-mask,.contact-big .word-mask{padding-bottom:.36em;margin-bottom:-.24em}
+.contact-big em{line-height:1.12;vertical-align:baseline}
 @keyframes goldflow{to{background-position:200% 0}}
 .mail-row{display:flex;justify-content:center;align-items:center;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5)}
 .contact-mail{font-size:clamp(1.1rem,2.2vw,1.6rem);font-weight:500;border-bottom:1px solid var(--line-2);padding-bottom:4px;transition:color .3s,border-color .3s}
