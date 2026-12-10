@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sourav Halder — Software QA Engineer</title>
+<meta name="description" content="Sourav Halder — Software QA Engineer Trainee at a1qa. Manual testing, API testing, test design and bug reporting.">
+<meta property="og:title" content="Sourav Halder — Software QA Engineer">
+<meta property="og:description" content="Software QA Engineer Trainee at a1qa. 250+ test cases, 3 QA projects, IEEE published researcher.">
+<meta property="og:image" content="assets/sourav.png">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050505'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial Black,Arial' font-weight='900' font-size='28' fill='%23d9b26f'%3ESH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/sourav.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Preloader -->
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <span class="loader-label">Running test suite</span>
+    <span class="loader-count"><b id="loadNum">0</b>%</span>
+  </div>
+  <div class="loader-bar"><i id="loadBar"></i></div>
+</div>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="progress" id="progress"></div>
+<div class="grain"></div>
+<canvas id="bg"></canvas>
+<div class="spot" id="spot"></div>
+
+<nav class="nav" id="nav">
+  <a href="#top" class="brand">Sourav<span>.</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="#about">About</a>
+    <a href="#experience">Experience</a>
+    <a href="#work">Work</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a href="mailto:souravhalder.ac@gmail.com" class="nav-cta magnetic">Hire me</a>
+  <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="hero-grid-lines"></div>
+
+  <h1 class="hero-word" id="heroWord" aria-label="QA Engineer">
+    <span class="hw-line"><span class="hw-text" data-text="QA ENGINEER">QA ENGINEER</span></span>
+  </h1>
+  <div class="scanline"></div>
+
+  <div class="hero-photo" id="heroPhoto">
+    <div class="halo"></div>
+    <img src="assets/sourav.webp" alt="Sourav Halder" width="826" height="902">
+  </div>
+
+  <div class="hero-left reveal-up">
+    <p class="kicker"><i class="live"></i> Currently at <b>a1qa</b></p>
+    <h2 class="hero-name">Sourav <em>Halder</em></h2>
+    <p class="hero-sub">Software QA Engineer Trainee who breaks things on purpose, so your users never have to.</p>
+  </div>
+
+  <div class="hero-right reveal-up">
+    <div class="mini-stat"><b data-count="250" data-suffix="+">0</b><span>Test cases written</span></div>
+    <div class="mini-stat"><b data-count="3">0</b><span>QA projects shipped</span></div>
+    <div class="hero-btns">
+      <a href="#work" class="btn btn-gold magnetic"><span>View my work</span></a>
+      <a href="#contact" class="btn btn-ghost magnetic"><span>Contact</span></a>
+    </div>
+  </div>
+
+  <a href="#about" class="scroll-hint"><span>Scroll</span><i></i></a>
+</header>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>Manual Testing</span><i>✦</i><span>API Testing</span><i>✦</i><span>Regression</span><i>✦</i><span>Test Case Design</span><i>✦</i><span>Bug Reporting</span><i>✦</i><span>Postman</span><i>✦</i><span>Jira</span><i>✦</i><span>JMeter</span><i>✦</i><span>Wireshark</span><i>✦</i>
+    <span>Manual Testing</span><i>✦</i><span>API Testing</span><i>✦</i><span>Regression</span><i>✦</i><span>Test Case Design</span><i>✦</i><span>Bug Reporting</span><i>✦</i><span>Postman</span><i>✦</i><span>Jira</span><i>✦</i><span>JMeter</span><i>✦</i><span>Wireshark</span><i>✦</i>
+  </div>
+</div>
+
+<main>
+<!-- ABOUT -->
+<section class="section about" id="about">
+  <div class="sec-head reveal">
+    <span class="sec-num">01</span><span class="sec-tag">About</span>
+  </div>
+  <div class="about-grid">
+    <h2 class="big-statement split">Quality isn't a phase. It's a <em>mindset</em> I bring to every build.</h2>
+    <div class="about-copy reveal">
+      <p>I'm a final-year Computer Science &amp; Engineering student at Daffodil International University and a <b>Software QA Engineer Trainee at a1qa</b>. I specialise in manual testing: functional, regression, smoke, boundary and negative testing, backed by clear test design and precise Jira bug reports.</p>
+      <p>Across three projects I've written <b>250+ test cases</b>, tested REST APIs with Postman, verified encrypted traffic with Wireshark, and presented research at an <b>IEEE international conference</b>. Next on my path: test automation.</p>
+      <div class="about-meta">
+        <div><span>Based in</span><b>Dhaka, Bangladesh</b></div>
+        <div><span>Education</span><b>B.Sc. in CSE · CGPA 3.42</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat reveal"><b data-count="250" data-suffix="+">0</b><span>Test cases designed &amp; executed</span></div>
+    <div class="stat reveal"><b data-count="186">0</b><span>Test cases in a single VPN suite</span></div>
+    <div class="stat reveal"><b data-count="3.42" data-dec="2">0</b><span>CGPA out of 4.00</span></div>
+    <div class="stat reveal"><b data-count="1">0</b><span>IEEE conference paper</span></div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="section" id="experience">
+  <div class="sec-head reveal">
+    <span class="sec-num">02</span><span class="sec-tag">Experience</span>
+  </div>
+  <h2 class="sec-title split">Where I've been <em>working</em></h2>
+
+  <div class="timeline">
+    <div class="tl-line"><i id="tlFill"></i></div>
+
+    <article class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-date">Present</div>
+      <div class="tl-card tilt">
+        <div class="tl-top"><h3>Software QA Engineer Trainee</h3><span class="badge"><i class="live"></i>Current</span></div>
+        <p class="tl-org">a1qa</p>
+        <p>Training in professional software quality assurance practices on real-world projects: test design, test execution, defect reporting and QA process within an Agile team.</p>
+      </div>
+    </article>
+
+    <article class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-date">Jan 2026 — Present</div>
+      <div class="tl-card tilt">
+        <div class="tl-top"><h3>Research Assistant</h3></div>
+        <p class="tl-org">MARS Lab, Daffodil International University</p>
+        <ul>
+          <li>Built a primary dataset of 1,560 facial expression images from 195 Bangladeshi primary school children across 8 emotion classes.</li>
+          <li>Contributing to a hybrid deep learning framework with Explainable AI for child-focused facial expression recognition.</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- WORK -->
+<section class="section" id="work">
+  <div class="sec-head reveal">
+    <span class="sec-num">03</span><span class="sec-tag">Selected work</span>
+  </div>
+  <h2 class="sec-title split">Projects I've <em>tested</em></h2>
+
+  <div class="projects">
+    <article class="proj reveal">
+      <div class="proj-index">01</div>
+      <div class="proj-main">
+        <div class="proj-tags"><span>Manual Testing</span><span>Wireshark</span><span>Jira</span></div>
+        <h3>Symlex VPN</h3>
+        <p>Designed 186 test cases across 9 suites covering authentication, security and encryption. Reported 5 bugs and 1 improvement in Jira, and used Wireshark to verify tunnel traffic and packet-level encryption on macOS.</p>
+        <div class="proj-nums"><div><b>186</b><span>Test cases</span></div><div><b>9</b><span>Suites</span></div><div><b>6</b><span>Issues filed</span></div></div>
+      </div>
+      <div class="proj-links">
+        <a href="https://github.com/souravhayan/symlex-vpn-testing-project" target="_blank" rel="noopener" class="arrow-link magnetic">Test docs <i>↗</i></a>
+      </div>
+    </article>
+
+    <article class="proj reveal">
+      <div class="proj-index">02</div>
+      <div class="proj-main">
+        <div class="proj-tags"><span>API Testing</span><span>Postman</span></div>
+        <h3>Simple Books API</h3>
+        <p>End-to-end REST API testing: authentication, CRUD operations and request/response behaviour across GET, POST, PATCH and DELETE, verifying status codes, payloads and the auth flow.</p>
+        <div class="proj-nums"><div><b>4</b><span>HTTP methods</span></div><div><b>E2E</b><span>Auth flow</span></div></div>
+      </div>
+      <div class="proj-links">
+        <a href="https://github.com/souravhayan/Simple-Books-API-Testing-Postman" target="_blank" rel="noopener" class="arrow-link magnetic">Test docs <i>↗</i></a>
+      </div>
+    </article>
+
+    <article class="proj reveal">
+      <div class="proj-index">03</div>
+      <div class="proj-main">
+        <div class="proj-tags"><span>Manual Testing</span><span>Jira</span><span>PHP · MySQL</span></div>
+        <h3>Hospital Management System</h3>
+        <p>Built a 7-module PHP &amp; MySQL web app, then tested it end to end with 75+ functional, negative and boundary test cases. Found, fixed and retested bugs such as blank-page failures and negative billing amounts being accepted.</p>
+        <div class="proj-nums"><div><b>75+</b><span>Test cases</span></div><div><b>7</b><span>Modules</span></div></div>
+      </div>
+      <div class="proj-links">
+        <a href="https://hms.page.gd/" target="_blank" rel="noopener" class="arrow-link magnetic">Live demo <i>↗</i></a>
+        <a href="https://github.com/souravhayan/Hospital-Management-System" target="_blank" rel="noopener" class="arrow-link magnetic">Source <i>↗</i></a>
+        <a href="https://github.com/souravhayan/Hospital-Management-System-Jira-Testing" target="_blank" rel="noopener" class="arrow-link magnetic">Test docs <i>↗</i></a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="section" id="skills">
+  <div class="sec-head reveal">
+    <span class="sec-num">04</span><span class="sec-tag">Toolkit</span>
+  </div>
+  <h2 class="sec-title split">Skills &amp; <em>tools</em></h2>
+
+  <div class="skills-grid">
+    <div class="skill-card tilt reveal">
+      <div class="sk-icon">◎</div>
+      <h3>Testing</h3>
+      <div class="chips"><span>Manual</span><span>Functional</span><span>Regression</span><span>Smoke</span><span>UI</span><span>Performance</span><span>Negative</span><span>Boundary Value Analysis</span><span>Equivalence Partitioning</span></div>
+    </div>
+    <div class="skill-card tilt reveal">
+      <div class="sk-icon">⟡</div>
+      <h3>QA Process</h3>
+      <div class="chips"><span>Test Scenario Design</span><span>Test Case Writing</span><span>Bug Reporting</span><span>STLC</span><span>SDLC</span><span>Test Documentation</span><span>Agile</span></div>
+    </div>
+    <div class="skill-card tilt reveal">
+      <div class="sk-icon">⚙</div>
+      <h3>Tools</h3>
+      <div class="chips"><span>Jira</span><span>Postman</span><span>JMeter</span><span>Wireshark</span><span>Git</span><span>GitHub</span></div>
+    </div>
+    <div class="skill-card tilt reveal">
+      <div class="sk-icon">{ }</div>
+      <h3>Programming</h3>
+      <div class="chips"><span>Python</span><span>C</span><span>SQL</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CREDENTIALS -->
+<section class="section" id="credentials">
+  <div class="sec-head reveal">
+    <span class="sec-num">05</span><span class="sec-tag">Credentials</span>
+  </div>
+  <h2 class="sec-title split">Learning, <em>certified</em></h2>
+
+  <div class="cred-grid">
+    <a class="cred reveal" href="https://ieeexplore.ieee.org/document/11546225" target="_blank" rel="noopener">
+      <span class="cred-type">Research publication · IEEE</span>
+      <h3>Real-Time Potato Leaf Disease Detection on Android Using Customized YOLOv8 and Vision Transformer (ViT)</h3>
+      <p>2026 IEEE 2nd International Conference on Quantum Photonics, Artificial Intelligence, and Networking</p>
+      <i class="cred-arrow">↗</i>
+    </a>
+    <a class="cred reveal" href="https://www.hackerrank.com/certificates/9e7d8eb5a5be" target="_blank" rel="noopener">
+      <span class="cred-type">HackerRank · Jun 2026</span>
+      <h3>Software Engineer Intern</h3>
+      <i class="cred-arrow">↗</i>
+    </a>
+    <a class="cred reveal" href="https://www.udemy.com/certificate/UC-90b14a10-e5cd-47ba-8418-62209aab853c/" target="_blank" rel="noopener">
+      <span class="cred-type">Udemy · May 2026</span>
+      <h3>Webservices API Testing with Postman: Complete Guide</h3>
+      <i class="cred-arrow">↗</i>
+    </a>
+    <a class="cred reveal" href="https://testautomationu.applitools.com/certificate/?id=4e86399b" target="_blank" rel="noopener">
+      <span class="cred-type">Test Automation University · Apr 2025</span>
+      <h3>Setting a Foundation for Successful Test Automation</h3>
+      <i class="cred-arrow">↗</i>
+    </a>
+    <div class="cred cred-edu reveal">
+      <span class="cred-type">Education · 2023 — 2026</span>
+      <h3>B.Sc. in Computer Science &amp; Engineering</h3>
+      <p>Daffodil International University, Dhaka · CGPA 3.42 / 4.00</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section contact" id="contact">
+  <p class="contact-kicker reveal">Have a product that needs testing?</p>
+  <a href="mailto:souravhalder.ac@gmail.com" class="contact-big magnetic-soft">
+    <span class="cb-line">Let's make it</span>
+    <span class="cb-line"><em>bug-free.</em></span>
+  </a>
+  <a href="mailto:souravhalder.ac@gmail.com" class="contact-mail reveal">souravhalder.ac@gmail.com</a>
+  <div class="socials reveal">
+    <a href="https://www.linkedin.com/in/its-sourav" target="_blank" rel="noopener" class="magnetic">LinkedIn</a>
+    <a href="https://github.com/souravhayan" target="_blank" rel="noopener" class="magnetic">GitHub</a>
+    <a href="mailto:souravhalder.ac@gmail.com" class="magnetic">Email</a>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <span>© <b id="yr"></b> Sourav Halder</span>
+  <span class="status"><i class="live"></i> All tests passing</span>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
