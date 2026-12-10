@@ -1,6 +1,77 @@
 /* Sourav Halder — portfolio interactions
    GSAP + ScrollTrigger + SplitText + Lenis (vendored in /vendor) */
 (() => {
+  // Register a failsafe before touching optional libraries or initializing
+  // animations. If any later startup code throws, reveal the page anyway.
+  const forcePortfolioReveal = reason => {
+    console.error("[Portfolio] Revealing page without animations:", reason || "startup failed");
+    document.body.classList.remove("loading");
+
+    const loaderElement = document.getElementById("loader");
+    if (loaderElement) loaderElement.style.display = "none";
+
+    if (window.__portfolioLenis && typeof window.__portfolioLenis.start === "function") {
+      window.__portfolioLenis.start();
+    }
+
+    if (window.gsap) {
+      try { window.gsap.killTweensOf("*"); } catch (_) {}
+    }
+
+    const revealSelectors = [
+      "#nav", "#heroPhoto", "[data-hero]",
+      ".hero-word", ".hero-word *",
+      "[data-anim]", "[data-anim] *",
+      ".foot-name", ".foot-name *"
+    ].join(",");
+
+    document.querySelectorAll(revealSelectors).forEach(element => {
+      ["opacity", "visibility", "transform", "clip-path", "filter"].forEach(property => {
+        element.style.removeProperty(property);
+      });
+    });
+
+    const heroWords = document.querySelectorAll(".hero-word .hw");
+    if (heroWords[0]) {
+      heroWords[0].style.opacity = "1";
+      heroWords[0].style.visibility = "visible";
+    }
+    if (heroWords[1]) heroWords[1].style.opacity = "0";
+
+    document.querySelectorAll("[data-count]").forEach(element => {
+      const value = Number(element.dataset.count);
+      if (!Number.isFinite(value)) return;
+      const decimals = Number(element.dataset.dec) || 0;
+      let display = value.toFixed(decimals);
+      if (element.dataset.sep) {
+        display = value.toLocaleString("en-US", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+      element.textContent = display + (element.dataset.suffix || "");
+    });
+  };
+
+  // The regular intro clears .loading in about six seconds. This catches
+  // failures that happen before the later animation-specific handlers exist.
+  const earlyStartupFailsafe = setTimeout(() => {
+    if (document.body.classList.contains("loading")) {
+      forcePortfolioReveal("startup did not finish within nine seconds");
+    }
+  }, 9000);
+
+  window.addEventListener("error", event => {
+    if (document.body.classList.contains("loading")) {
+      forcePortfolioReveal(event.message || "uncaught startup error");
+    }
+  });
+  window.addEventListener("unhandledrejection", event => {
+    if (document.body.classList.contains("loading")) {
+      forcePortfolioReveal(event.reason || "unhandled startup rejection");
+    }
+  });
+
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -102,6 +173,7 @@
   // Smooth scroll
   if (window.Lenis) {
     lenis = new Lenis({ lerp: .085, wheelMultiplier: 1, smoothWheel: true });
+    window.__portfolioLenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -161,27 +233,7 @@
   const loader = $("#loader"), num = $("#loadNum"), bar = $("#loadBar");
   // A startup guard prevents a failed optional animation from keeping
   // the portfolio hidden behind the preloader.
-  const emergencyReveal = reason => {
-    if (!document.body.classList.contains("loading")) return;
-    console.error("[Portfolio] Emergency reveal:", reason || "startup did not complete");
-    if (loader) loader.style.display = "none";
-    document.body.classList.remove("loading");
-    if (lenis) lenis.start();
-    try {
-      gsap.set("#heroPhoto, #nav, [data-hero]", { clearProps: "all" });
-      gsap.set(".hero-word .char", { clearProps: "transform" });
-      words.forEach((word, index) => { word.style.opacity = index === 0 ? "1" : "0"; });
-      counters.forEach(el => {
-        const value = parseFloat(el.dataset.count);
-        if (Number.isFinite(value)) el.textContent = fmt(value, el);
-      });
-    } catch (error) {
-      console.error("[Portfolio] Could not restore animated elements:", error);
-    }
-  };
-
-  // A normal intro clears the loading class in about two seconds.
-  const startupWatchdog = setTimeout(() => emergencyReveal("startup timeout"), 7000);
+  const emergencyReveal = reason => forcePortfolioReveal(reason);
   const imgReady = new Promise(resolve => {
     const image = new Image();
     let settled = false;
