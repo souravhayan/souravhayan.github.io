@@ -124,6 +124,7 @@ body.custom-cursor-active,body.custom-cursor-active a,body.custom-cursor-active 
 .kickers{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .kicker{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 14px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-2);border-radius:99px;background:rgba(10,10,10,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
 .kicker b{color:var(--text);font-weight:600}
+.kicker b.lc{text-transform:none;letter-spacing:.04em}
 .live{display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:live 2s infinite}
 @keyframes live{70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
 .hero-name{font-family:var(--display);font-size:clamp(2.4rem,3.6vw,3.5rem);line-height:1;margin:var(--s3) 0 var(--s2);letter-spacing:.01em}
