@@ -342,7 +342,7 @@
       .to(".scanline", { opacity: 0, duration: .4, ease: "none" }, "-=.35");
   }
 
-  /* ---------- Hero word cycle: QA ENGINEER <-> RESEARCHER ---------- */
+  /* ---------- Hero word cycle: QA TRAINEE <-> RESEARCHER ---------- */
   function cycleWords() {
     let i = 0;
     const swap = () => {
