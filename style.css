@@ -350,7 +350,7 @@ main{position:relative;z-index:3}
   .meta-row{grid-template-columns:repeat(2,1fr);row-gap:var(--s3)}
 }
 @media (max-width:960px){
-  .nav-links{position:fixed;inset:0;flex-direction:column;justify-content:center;align-items:center;gap:22px;background:rgba(5,5,5,.97);font-family:var(--display);font-size:2.4rem;line-height:1.1;color:var(--text);text-transform:uppercase;opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility .5s;z-index:-1}
+  .nav-links{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;box-sizing:border-box;padding:84px 0 28px;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2.4vh,22px);background:rgba(5,5,5,.97);font-family:var(--display);font-size:clamp(1.7rem,5.2vh,2.4rem);line-height:1.1;color:var(--text);text-transform:uppercase;opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility .5s;z-index:-1}
   .nav-links.open{opacity:1;visibility:visible}
   .nav-links .mobile-only{display:block;color:var(--gold-2)}
   .nav-links a::after{display:none}
@@ -432,3 +432,17 @@ main{position:relative;z-index:3}
 .line-anim .sec-head::after{transform:scaleX(0);transform-origin:left;transition:transform 1.3s var(--ease)}
 .line-anim .sec-head.in::after{transform:scaleX(1)}
 @media (prefers-reduced-motion:reduce){.tl-item:first-of-type .tl-dot{animation:none}}
+
+/* ===== Round 3: accessibility, wipe, fab, project wipe ===== */
+.skip-link{position:fixed;left:12px;top:-60px;z-index:700;padding:10px 18px;border-radius:99px;background:var(--gold-grad);color:#120d05;font-weight:600;font-size:.85rem;transition:top .25s}
+.skip-link:focus{top:12px}
+.wipe{position:fixed;inset:0;z-index:450;background:#0b0a08;border-top:2px solid var(--gold);transform:translateY(101%);pointer-events:none;visibility:hidden}
+.fab{position:fixed;right:clamp(16px,2.4vw,32px);bottom:clamp(16px,2.4vw,32px);z-index:180;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line-2);background:rgba(10,10,10,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--text);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .4s,transform .5s var(--ease),background .35s,color .35s,border-color .35s}
+.fab.show{opacity:1;transform:none;pointer-events:auto}
+.fab:hover{background:var(--gold);color:#120d05;border-color:var(--gold)}
+.ongoing-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:var(--s3)}
+/* project title: gold colour wipes across on hover */
+.proj h3{background:linear-gradient(90deg,var(--gold-2) 50%,var(--text) 50%) 100% 0/200% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;transition:background-position .8s var(--ease)}
+.proj:hover h3{background-position:0 0}
+.foot-name .char,.foot-name div{will-change:auto}
+@media (prefers-reduced-motion:reduce){.wipe{display:none}}

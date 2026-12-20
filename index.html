@@ -19,17 +19,21 @@
 <meta name="twitter:image" content="https://souravhayan.github.io/assets/og-image.jpg">
 <meta name="theme-color" content="#050505">
 <link rel="canonical" href="https://souravhayan.github.io/">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050505'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial Black,Arial' font-weight='900' font-size='28' fill='%23d9b26f'%3ESH%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/sourav.webp">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=6">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Sourav Halder","url":"https://souravhayan.github.io/","jobTitle":"Software QA Engineer Trainee & Research Assistant","affiliation":[{"@type":"Organization","name":"a1qa"},{"@type":"CollegeOrUniversity","name":"Daffodil International University"}],"sameAs":["https://www.linkedin.com/in/its-sourav","https://github.com/souravhayan"]}
 </script>
 </head>
 <body>
+
+<a class="skip-link" href="#main">Skip to content</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -131,7 +135,7 @@
   </div>
 </div>
 
-<main>
+<main id="main">
 <!-- ================= ABOUT ================= -->
 <section class="section" id="about">
   <div class="container">
@@ -202,6 +206,9 @@
       <h3>BDChildFER: Facial Expression Recognition in Bangladeshi Children</h3>
       <p>Built BDChildFER, a person-grouped benchmark of 1,543 posed facial photos from 187 Bangladeshi boys aged 8–12, collected across 193 sessions at schools and madrasas in Lakshmipur. The eight labels represent instructed facial expressions, not inferred emotional states. We compared six pretrained backbones, whole-photo and aligned-face inputs, and seven hybrid models combining deep features with LBP, HOG and Gabor descriptors. Grad-CAM++ and grouped SHAP were used to examine model predictions and explanation faithfulness. The face-cropped DenseNet121 achieved an average test macro-F1 of 0.803 versus 0.784 for the whole-photo model; the difference was not statistically significant.</p>
       <p class="ongoing-supervision">Supervised by Md. Jakaria Zobair and co-supervised by Mr. Tanvirul Islam, Department of CSE, Daffodil International University.</p>
+      <div class="ongoing-links">
+        <a href="https://github.com/souravhayan/child-fer-xai" target="_blank" rel="noopener" class="pill-link magnetic" data-cursor="Open">Code on GitHub <svg><use href="#i-arrow"/></svg></a>
+      </div>
       <div class="ongoing-nums">
         <div><b data-count="1543" data-sep="1">1,543</b><span>Facial photos</span></div>
         <div><b data-count="187">187</b><span>Children</span></div>
@@ -432,12 +439,14 @@
   </div>
 </footer>
 
+<div class="wipe" id="wipe" aria-hidden="true"></div>
+<button class="fab" id="toTop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div class="toast" id="toast" role="status" aria-live="polite">Email copied</div>
 
 <script defer src="vendor/gsap.min.js"></script>
 <script defer src="vendor/ScrollTrigger.min.js"></script>
 <script defer src="vendor/SplitText.min.js"></script>
 <script defer src="vendor/lenis.min.js"></script>
-<script defer src="script.js?v=3"></script>
+<script defer src="script.js?v=6"></script>
 </body>
 </html>

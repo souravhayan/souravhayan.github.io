@@ -199,9 +199,24 @@
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
   }
+  let wipeBusy = false;
   const scrollToTarget = hash => {
     const el = hash === "#top" ? 0 : $(hash);
     if (el === null) return;
+    const wipe = $("#wipe");
+    const dist = el === 0 ? scrollY : Math.abs(el.getBoundingClientRect().top);
+    // Long jumps get a gold curtain wipe; short ones keep the smooth glide.
+    if (lenis && wipe && window.gsap && !reduce && dist > innerHeight * 1.6) {
+      if (wipeBusy) return;
+      wipeBusy = true;
+      const off = hash === "#top" ? 0 : -70;
+      gsap.set(wipe, { visibility: "visible", yPercent: 0 });
+      gsap.timeline({ onComplete: () => { gsap.set(wipe, { visibility: "hidden" }); wipeBusy = false; } })
+        .fromTo(wipe, { yPercent: 101 }, { yPercent: 0, duration: .45, ease: "power3.inOut" })
+        .add(() => { lenis.scrollTo(el, { offset: off, immediate: true, force: true }); })
+        .to(wipe, { yPercent: -101, duration: .6, ease: "power3.inOut" }, "+=.08");
+      return;
+    }
     lenis ? lenis.scrollTo(el, { offset: hash === "#top" ? 0 : -70, duration: 1.6, easing: t => 1 - Math.pow(1 - t, 4) })
           : (el === 0 ? scrollTo({ top: 0, behavior: "smooth" }) : el.scrollIntoView({ behavior: "smooth" }));
   };
@@ -405,7 +420,34 @@
       // footer name: chars rise as you reach the end
       const fn = SplitText.create(".foot-name", { type: "chars", mask: "chars" });
       gsap.from(fn.chars, { yPercent: 100, ease: "power2.out", stagger: .04, scrollTrigger: { trigger: ".footer", start: "top 95%", end: "bottom bottom", scrub: 1 } });
+
+      // footer name: letters light up gold near the cursor
+      if (fine) {
+        const foot = $(".footer"); let raf = 0, cx = 0;
+        const paint = () => {
+          raf = 0;
+          fn.chars.forEach(c => {
+            const r = c.getBoundingClientRect();
+            const k = Math.max(0, 1 - Math.abs(r.left + r.width / 2 - cx) / 190);
+            c.style.color = k ? `rgba(217,178,111,${(k * .4).toFixed(3)})` : "";
+            c.style.webkitTextStrokeColor = k ? `rgba(243,217,164,${(.35 + k * .65).toFixed(3)})` : "";
+          });
+        };
+        foot.addEventListener("pointermove", e => { if (e.pointerType && e.pointerType !== "mouse") return; cx = e.clientX; if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+        foot.addEventListener("pointerleave", () => { cx = -9999; paint(); });
+      }
+
+      // about copy: words brighten one by one as you scroll through the paragraph
+      $$(".about-copy p").forEach(p => {
+        const sp = SplitText.create(p, { type: "words", aria: "none" });
+        gsap.fromTo(sp.words, { opacity: .22 }, { opacity: 1, ease: "none", stagger: .12,
+          scrollTrigger: { trigger: p, start: "top 82%", end: "bottom 58%", scrub: true } });
+      });
     }
+
+    // skill chips ripple in
+    gsap.from(".skill-card .chips span", { opacity: 0, y: 12, duration: .6, ease: "power2.out", stagger: .02,
+      clearProps: "opacity,transform", scrollTrigger: { trigger: ".skills-grid", start: "top 80%", once: true } });
 
     // fades
     $$('[data-anim="fade"]').forEach(el => gsap.from(el, { y: 40, opacity: 0, duration: 1.3, scrollTrigger: { trigger: el, start: "top 88%", once: true } }));
@@ -572,6 +614,17 @@
         el.style.setProperty("--my", ev.clientY - r.top + "px");
       });
     }, { passive: true });
+  }
+
+  // Floating back-to-top button
+  const fab = document.getElementById("toTop");
+  if (fab) {
+    const upd = () => fab.classList.toggle("show", scrollY > 900 && scrollY + innerHeight < document.documentElement.scrollHeight - 180);
+    addEventListener("scroll", upd, { passive: true }); upd();
+    fab.addEventListener("click", () => {
+      const l = window.__portfolioLenis;
+      l ? l.scrollTo(0, { duration: 1.6, easing: t => 1 - Math.pow(1 - t, 4) }) : scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
   }
 
   // Section header lines draw themselves when they scroll into view
