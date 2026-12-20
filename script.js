@@ -139,11 +139,15 @@
     const link = 130 * dpr;
     let visible = true;
     document.addEventListener("visibilitychange", () => (visible = !document.hidden));
+    const BUCKETS = 4;
     (function draw() {
       requestAnimationFrame(draw);
       if (!visible) return;
       ctx.clearRect(0, 0, W, H);
       const px = mx * dpr, py = my * dpr;
+      const linkSq = link * link;
+      // One path per alpha bucket: 4 stroke() calls per frame instead of one per line.
+      const paths = Array.from({ length: BUCKETS }, () => new Path2D());
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i];
         if (!reduce) { a.x += a.vx; a.y += a.vy; }
@@ -154,13 +158,18 @@
         ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.283);
         ctx.fillStyle = dm < 220 * dpr ? "rgba(243,217,164,.85)" : "rgba(242,239,233,.3)"; ctx.fill();
         for (let j = i + 1; j < pts.length; j++) {
-          const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < link) {
-            ctx.strokeStyle = `rgba(217,178,111,${(1 - d / link) * .16})`;
-            ctx.lineWidth = dpr * .6;
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          const b = pts[j], dx = a.x - b.x, dy = a.y - b.y, dsq = dx * dx + dy * dy;
+          if (dsq < linkSq) {
+            const t = 1 - Math.sqrt(dsq) / link;
+            const path = paths[Math.min(BUCKETS - 1, (t * BUCKETS) | 0)];
+            path.moveTo(a.x, a.y); path.lineTo(b.x, b.y);
           }
         }
+      }
+      ctx.lineWidth = dpr * .6;
+      for (let k = 0; k < BUCKETS; k++) {
+        ctx.strokeStyle = `rgba(217,178,111,${((k + .5) / BUCKETS) * .16})`;
+        ctx.stroke(paths[k]);
       }
     })();
   })();
@@ -541,3 +550,39 @@
       element.addEventListener("mouseleave", () => { rx(0); ry(0); });
     });
   }})();
+
+/* ---------- Extra effects: card cursor-glow + animated section lines ---------- */
+(() => {
+  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Gold light that follows the cursor inside cards (one delegated listener, rAF-throttled)
+  if (fine && !reduce) {
+    let ticking = false, ev = null;
+    document.addEventListener("pointermove", e => {
+      ev = e;
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const el = ev.target.closest && ev.target.closest(".glow");
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", ev.clientX - r.left + "px");
+        el.style.setProperty("--my", ev.clientY - r.top + "px");
+      });
+    }, { passive: true });
+  }
+
+  // Section header lines draw themselves when they scroll into view
+  if (!reduce && "IntersectionObserver" in window) {
+    const heads = document.querySelectorAll(".sec-head");
+    document.documentElement.classList.add("line-anim");
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { threshold: .6 });
+    heads.forEach(h => io.observe(h));
+    // Failsafe: never leave a line hidden
+    setTimeout(() => heads.forEach(h => h.classList.add("in")), 8000);
+  }
+})();

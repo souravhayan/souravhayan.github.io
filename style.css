@@ -59,7 +59,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold-2
 /* ---------- Ambient ---------- */
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5}
 .spot{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(600px circle at var(--x,50%) var(--y,30%),rgba(217,178,111,.065),transparent 60%)}
-.grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 8s steps(10) infinite}
+.grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 8s steps(10) infinite;will-change:transform}
 @keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-5%,4%)}40%{transform:translate(4%,-6%)}60%{transform:translate(-3%,2%)}80%{transform:translate(6%,5%)}}
 .progress{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--gold-grad);z-index:200}
 
@@ -409,3 +409,26 @@ main{position:relative;z-index:3}
 .contact-big em,.contact-big em *{color:transparent}
 .contact-big em .w,.contact-big em>div,.contact-big em:not(:has(*)){background:var(--gold-grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:goldflow 5s linear infinite;padding-right:.08em}
 @media (max-width:960px){.nav-actions{margin-left:auto}}
+
+/* ===== Extra effects (GPU-friendly: transform / opacity only) ===== */
+/* cursor-follow gold light on cards */
+.glow{position:relative}
+.glow::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),rgba(217,178,111,.13),transparent 45%);opacity:0;transition:opacity .45s;pointer-events:none}
+.glow:hover::before{opacity:1}
+/* sheen sweep on gold buttons */
+.btn-gold::after,.nav-btn.gold::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);transition:left .9s var(--ease);pointer-events:none}
+.btn-gold:hover::after,.nav-btn.gold:hover::after{left:130%}
+.nav-btn.gold{position:relative;overflow:hidden;isolation:isolate}
+/* pulsing dot on the current role */
+@keyframes dotPulse{0%{box-shadow:0 0 0 0 rgba(217,178,111,.55)}70%,100%{box-shadow:0 0 0 12px rgba(217,178,111,0)}}
+.tl-item:first-of-type .tl-dot{background:var(--gold);animation:dotPulse 2.2s infinite}
+/* chips lift on hover */
+.chips span{transition:border-color .35s,color .35s,background .35s,transform .35s var(--ease)}
+.chips span:hover{transform:translateY(-2px);border-color:rgba(217,178,111,.45);color:var(--text);background:rgba(217,178,111,.06)}
+/* email underline sweeps in */
+.contact-mail{background:linear-gradient(var(--gold),var(--gold)) 0 100%/0 1px no-repeat;transition:color .3s,background-size .6s var(--ease)}
+.contact-mail:hover{border-color:var(--line-2);background-size:100% 1px}
+/* section header lines draw in on scroll (only when JS enabled the effect) */
+.line-anim .sec-head::after{transform:scaleX(0);transform-origin:left;transition:transform 1.3s var(--ease)}
+.line-anim .sec-head.in::after{transform:scaleX(1)}
+@media (prefers-reduced-motion:reduce){.tl-item:first-of-type .tl-dot{animation:none}}
