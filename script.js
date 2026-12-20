@@ -199,24 +199,9 @@
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
   }
-  let wipeBusy = false;
   const scrollToTarget = hash => {
     const el = hash === "#top" ? 0 : $(hash);
     if (el === null) return;
-    const wipe = $("#wipe");
-    const dist = el === 0 ? scrollY : Math.abs(el.getBoundingClientRect().top);
-    // Long jumps get a gold curtain wipe; short ones keep the smooth glide.
-    if (lenis && wipe && window.gsap && !reduce && dist > innerHeight * 1.6) {
-      if (wipeBusy) return;
-      wipeBusy = true;
-      const off = hash === "#top" ? 0 : -70;
-      gsap.set(wipe, { visibility: "visible", yPercent: 0 });
-      gsap.timeline({ onComplete: () => { gsap.set(wipe, { visibility: "hidden" }); wipeBusy = false; } })
-        .fromTo(wipe, { yPercent: 101 }, { yPercent: 0, duration: .45, ease: "power3.inOut" })
-        .add(() => { lenis.scrollTo(el, { offset: off, immediate: true, force: true }); })
-        .to(wipe, { yPercent: -101, duration: .6, ease: "power3.inOut" }, "+=.08");
-      return;
-    }
     lenis ? lenis.scrollTo(el, { offset: hash === "#top" ? 0 : -70, duration: 1.6, easing: t => 1 - Math.pow(1 - t, 4) })
           : (el === 0 ? scrollTo({ top: 0, behavior: "smooth" }) : el.scrollIntoView({ behavior: "smooth" }));
   };
@@ -598,8 +583,16 @@
   const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Gold light that follows the cursor inside cards (one delegated listener, rAF-throttled)
+  // Gold light that follows the cursor inside cards.
+  // The light is a small element moved with transform only (GPU), so moving the mouse
+  // never restyles or repaints the card itself.
   if (fine && !reduce) {
+    const cards = [...document.querySelectorAll(".glow")];
+    cards.forEach(card => {
+      const fx = document.createElement("i"), blob = document.createElement("b");
+      fx.className = "glow-fx"; fx.setAttribute("aria-hidden", "true"); fx.appendChild(blob);
+      card.appendChild(fx); card._blob = blob;
+    });
     let ticking = false, ev = null;
     document.addEventListener("pointermove", e => {
       ev = e;
@@ -608,10 +601,9 @@
       requestAnimationFrame(() => {
         ticking = false;
         const el = ev.target.closest && ev.target.closest(".glow");
-        if (!el) return;
+        if (!el || !el._blob) return;
         const r = el.getBoundingClientRect();
-        el.style.setProperty("--mx", ev.clientX - r.left + "px");
-        el.style.setProperty("--my", ev.clientY - r.top + "px");
+        el._blob.style.transform = `translate3d(${ev.clientX - r.left}px,${ev.clientY - r.top}px,0)`;
       });
     }, { passive: true });
   }

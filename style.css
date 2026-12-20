@@ -413,8 +413,6 @@ main{position:relative;z-index:3}
 /* ===== Extra effects (GPU-friendly: transform / opacity only) ===== */
 /* cursor-follow gold light on cards */
 .glow{position:relative}
-.glow::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),rgba(217,178,111,.13),transparent 45%);opacity:0;transition:opacity .45s;pointer-events:none}
-.glow:hover::before{opacity:1}
 /* sheen sweep on gold buttons */
 .btn-gold::after,.nav-btn.gold::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);transition:left .9s var(--ease);pointer-events:none}
 .btn-gold:hover::after,.nav-btn.gold:hover::after{left:130%}
@@ -436,7 +434,6 @@ main{position:relative;z-index:3}
 /* ===== Round 3: accessibility, wipe, fab, project wipe ===== */
 .skip-link{position:fixed;left:12px;top:-60px;z-index:700;padding:10px 18px;border-radius:99px;background:var(--gold-grad);color:#120d05;font-weight:600;font-size:.85rem;transition:top .25s}
 .skip-link:focus{top:12px}
-.wipe{position:fixed;inset:0;z-index:450;background:#0b0a08;border-top:2px solid var(--gold);transform:translateY(101%);pointer-events:none;visibility:hidden}
 .fab{position:fixed;right:clamp(16px,2.4vw,32px);bottom:clamp(16px,2.4vw,32px);z-index:180;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line-2);background:rgba(10,10,10,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--text);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .4s,transform .5s var(--ease),background .35s,color .35s,border-color .35s}
 .fab.show{opacity:1;transform:none;pointer-events:auto}
 .fab:hover{background:var(--gold);color:#120d05;border-color:var(--gold)}
@@ -444,5 +441,8 @@ main{position:relative;z-index:3}
 /* project title: gold colour wipes across on hover */
 .proj h3{background:linear-gradient(90deg,var(--gold-2) 50%,var(--text) 50%) 100% 0/200% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;transition:background-position .8s var(--ease)}
 .proj:hover h3{background-position:0 0}
-.foot-name .char,.foot-name div{will-change:auto}
-@media (prefers-reduced-motion:reduce){.wipe{display:none}}
+
+/* cursor light inside cards: a GPU-moved blob clipped by its own rounded wrapper */
+.glow-fx{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .45s}
+.glow:hover>.glow-fx{opacity:1}
+.glow-fx b{position:absolute;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;background:radial-gradient(circle,rgba(217,178,111,.14),transparent 62%);will-change:transform}
